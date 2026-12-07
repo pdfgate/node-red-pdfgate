@@ -1,0 +1,81 @@
+<script type="text/javascript">
+  RED.nodes.registerType('pdfgate-extract-form-data', {
+    category: 'PDFGate',
+    color: '#86B2F4',
+    defaults: {
+      name: { value: '' },
+      account: { value: '', type: 'pdfgate-config', required: true },
+      input: { value: 'payload', required: true },
+      inputType: { value: 'msg' },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'pdfgate.svg',
+    paletteLabel: 'extract form data',
+    label: function () {
+      return this.name || 'extract form data';
+    },
+    labelStyle: function () {
+      return this.name ? 'node_label_italic' : '';
+    },
+    oneditprepare: function () {
+      $('#node-input-input').typedInput({
+        default: 'msg',
+        typeField: $('#node-input-inputType'),
+        types: ['msg', 'flow', 'global'],
+      });
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="pdfgate-extract-form-data">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-input"><i class="fa fa-sign-in"></i> PDF</label>
+    <input type="text" id="node-input-input" style="width:70%" />
+    <input type="hidden" id="node-input-inputType" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="pdfgate-extract-form-data">
+  <p>Reads the values of the fillable form fields of a PDF and returns them as JSON, with the PDFGate API.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer | string | object</span></dt>
+    <dd>
+      The PDF to work on: a PDF file as a Buffer, a PDFGate document id, or the document details
+      that another PDFGate node returned. The property is set in <b>PDF</b>.
+    </dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      One property per form field, with the field name as the key and the filled value as the
+      value, for example <code>{ "name": "Ada Lovelace", "city": "London" }</code>.
+    </dd>
+  </dl>
+
+  <h3>Details</h3>
+  <p>
+    Use it to move the answers of a filled PDF form into a database, a spreadsheet or another
+    system. A typical flow is <i>Watch folder → Read file → extract form data → Function</i>.
+  </p>
+  <p>
+    The PDF must contain form fields. A scanned page or a flattened form has none to read.
+  </p>
+  <p>
+    A document id as input needs file storage, which is switched on in the PDFGate dashboard
+    under Settings, Storage. A Buffer works without it.
+  </p>
+  <p>A failed request raises an error that a Catch node can handle.</p>
+</script>

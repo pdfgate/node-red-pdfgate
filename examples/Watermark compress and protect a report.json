@@ -1,0 +1,186 @@
+[
+  {
+    "id": "b0d526d0c33865fb",
+    "type": "comment",
+    "z": "",
+    "name": "Generate a report, stamp it, shrink it and lock it",
+    "info": "Open one PDFGate node, add your PDFGate API key in Account, deploy, then press the Run button.\n\nEach PDFGate node passes the PDF to the next one as a Buffer. The protect node here only blocks printing and copying. To ask for a password when the PDF is opened, type one in the protect node.",
+    "x": 300,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "121a24f9f16436b9",
+    "type": "inject",
+    "z": "",
+    "name": "Shift data",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"line\": \"B2\", \"shift\": \"night\", \"units\": 1840, \"temperature\": 21.4, \"stops\": 1}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 140,
+    "wires": [
+      [
+        "2c373e148b7261b1"
+      ]
+    ]
+  },
+  {
+    "id": "2c373e148b7261b1",
+    "type": "template",
+    "z": "",
+    "name": "Report HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "handlebars",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html>\n<body style=\"font-family: Helvetica, Arial, sans-serif\">\n  <h1>Shift report</h1>\n  <p>Line {{payload.line}}, {{payload.shift}} shift</p>\n  <ul>\n    <li>Units produced: {{payload.units}}</li>\n    <li>Average temperature: {{payload.temperature}} °C</li>\n    <li>Stops: {{payload.stops}}</li>\n  </ul>\n</body>\n</html>",
+    "output": "str",
+    "x": 310,
+    "y": 140,
+    "wires": [
+      [
+        "781f39d64b134b0a"
+      ]
+    ]
+  },
+  {
+    "id": "781f39d64b134b0a",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "becdb3fa3c62d715",
+    "mode": "html",
+    "source": "payload",
+    "sourceType": "msg",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "",
+    "marginRight": "",
+    "marginBottom": "",
+    "marginLeft": "",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": false,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 490,
+    "y": 140,
+    "wires": [
+      [
+        "0d1d7511af601bed"
+      ]
+    ]
+  },
+  {
+    "id": "0d1d7511af601bed",
+    "type": "pdfgate-watermark",
+    "z": "",
+    "name": "",
+    "account": "becdb3fa3c62d715",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 690,
+    "y": 140,
+    "wires": [
+      [
+        "622ee7f3f70a8930"
+      ]
+    ],
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "watermarkType": "text",
+    "text": "DRAFT",
+    "textType": "str",
+    "font": "helvetica-bold",
+    "fontSize": "96",
+    "fontColor": "#d92d20",
+    "image": "watermark",
+    "imageType": "msg",
+    "imageWidth": "",
+    "imageHeight": "",
+    "opacity": "0.25",
+    "rotate": "45",
+    "xPosition": "",
+    "yPosition": ""
+  },
+  {
+    "id": "622ee7f3f70a8930",
+    "type": "pdfgate-compress",
+    "z": "",
+    "name": "",
+    "account": "becdb3fa3c62d715",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 490,
+    "y": 220,
+    "wires": [
+      [
+        "6be534b1ef5ec545"
+      ]
+    ],
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "linearize": true
+  },
+  {
+    "id": "6be534b1ef5ec545",
+    "type": "pdfgate-protect",
+    "z": "",
+    "name": "",
+    "account": "becdb3fa3c62d715",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 690,
+    "y": 220,
+    "wires": [
+      [
+        "96013e48076739b4"
+      ]
+    ],
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "algorithm": "AES256",
+    "disablePrint": true,
+    "disableCopy": true,
+    "disableEditing": false,
+    "encryptMetadata": false
+  },
+  {
+    "id": "96013e48076739b4",
+    "type": "file",
+    "z": "",
+    "name": "Write shift-report.pdf",
+    "filename": "shift-report.pdf",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": false,
+    "overwriteFile": "true",
+    "encoding": "none",
+    "x": 900,
+    "y": 220,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "becdb3fa3c62d715",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]

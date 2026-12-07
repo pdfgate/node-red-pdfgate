@@ -1,0 +1,65 @@
+{
+  "name": "@pdfgate/node-red-pdfgate",
+  "version": "1.0.0",
+  "description": "Node-RED nodes for PDFGate: convert HTML or a URL to PDF, then compress, watermark, protect, flatten PDFs and extract PDF form data",
+  "license": "MIT",
+  "homepage": "https://pdfgate.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pdfgate/node-red-pdfgate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pdfgate/node-red-pdfgate/issues"
+  },
+  "author": {
+    "name": "PDFGate",
+    "email": "support@pdfgate.com",
+    "url": "https://pdfgate.com"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "node-red",
+    "pdfgate",
+    "pdf",
+    "html-to-pdf",
+    "url-to-pdf",
+    "pdf-generation",
+    "compress-pdf",
+    "watermark-pdf",
+    "protect-pdf",
+    "flatten-pdf",
+    "pdf-forms"
+  ],
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "pdfgate-config": "nodes/pdfgate-config.js",
+      "pdfgate-generate": "nodes/pdfgate-generate.js",
+      "pdfgate-compress": "nodes/pdfgate-compress.js",
+      "pdfgate-watermark": "nodes/pdfgate-watermark.js",
+      "pdfgate-protect": "nodes/pdfgate-protect.js",
+      "pdfgate-flatten": "nodes/pdfgate-flatten.js",
+      "pdfgate-extract-form-data": "nodes/pdfgate-extract-form-data.js"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "nodes",
+    "lib",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "mocha \"test/**/*.test.js\" --exit"
+  },
+  "devDependencies": {
+    "mocha": "^11.0.0",
+    "node-red": "^4.0.0",
+    "node-red-node-test-helper": "^0.3.4"
+  }
+}

@@ -1,0 +1,49 @@
+<script type="text/javascript">
+  RED.nodes.registerType('pdfgate-config', {
+    category: 'config',
+    defaults: {
+      name: { value: '' },
+    },
+    credentials: {
+      apiKey: { type: 'password' },
+    },
+    label: function () {
+      return this.name || 'PDFGate account';
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="pdfgate-config">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-config-input-name" placeholder="PDFGate account" />
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API key</label>
+    <input type="password" id="node-config-input-apiKey" placeholder="test_... or live_..." />
+  </div>
+  <div class="form-tips">
+    A key that starts with <code>test_</code> uses the sandbox, which is free and adds a
+    watermark. A key that starts with <code>live_</code> uses production. Both keys are in the
+    PDFGate dashboard under Settings, API keys.
+  </div>
+</script>
+
+<script type="text/html" data-help-name="pdfgate-config">
+  <p>Holds the PDFGate API key that the PDFGate nodes use.</p>
+  <h3>Settings</h3>
+  <dl class="message-properties">
+    <dt>Name <span class="property-type">string</span></dt>
+    <dd>A label for this account, shown in the account list of each node.</dd>
+    <dt>API key <span class="property-type">string</span></dt>
+    <dd>
+      A sandbox key (<code>test_...</code>) or a production key (<code>live_...</code>). The key is
+      stored with the Node-RED credentials and is not exported with a flow.
+    </dd>
+  </dl>
+  <h3>Details</h3>
+  <p>
+    The key decides which environment the nodes call. Sandbox documents carry a watermark and do
+    not count against a plan. Create one account node per key when a flow needs both.
+  </p>
+</script>

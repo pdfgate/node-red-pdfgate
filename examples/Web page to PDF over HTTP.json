@@ -1,0 +1,103 @@
+[
+  {
+    "id": "3032b54bbe986edf",
+    "type": "comment",
+    "z": "",
+    "name": "Serve a web page as a PDF from an HTTP endpoint",
+    "info": "Open the \"generate pdf\" node, add your PDFGate API key in Account and deploy.\n\nThen open /report.pdf on your Node-RED address in a browser. The PDFGate node converts the page at the URL in its Source field and the HTTP response node returns the PDF.",
+    "x": 260,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "f4ef9b0f9d09b99b",
+    "type": "http in",
+    "z": "",
+    "name": "",
+    "url": "/report.pdf",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 140,
+    "wires": [
+      [
+        "2f13616b9a6875f9"
+      ]
+    ]
+  },
+  {
+    "id": "2f13616b9a6875f9",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "04ad9dd2ddce3e2e",
+    "mode": "url",
+    "source": "https://example.com",
+    "sourceType": "str",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "",
+    "marginRight": "",
+    "marginBottom": "",
+    "marginLeft": "",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": false,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 360,
+    "y": 140,
+    "wires": [
+      [
+        "44e367ca2073da2d"
+      ]
+    ]
+  },
+  {
+    "id": "44e367ca2073da2d",
+    "type": "change",
+    "z": "",
+    "name": "PDF headers",
+    "rules": [
+      {
+        "t": "set",
+        "p": "headers",
+        "pt": "msg",
+        "to": "{\"content-type\": \"application/pdf\", \"content-disposition\": \"inline; filename=\\\"report.pdf\\\"\"}",
+        "tot": "json"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 570,
+    "y": 140,
+    "wires": [
+      [
+        "a89395247e6ccbe0"
+      ]
+    ]
+  },
+  {
+    "id": "a89395247e6ccbe0",
+    "type": "http response",
+    "z": "",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 750,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "04ad9dd2ddce3e2e",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]

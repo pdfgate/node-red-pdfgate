@@ -1,0 +1,211 @@
+<script type="text/javascript">
+  RED.nodes.registerType('pdfgate-generate', {
+    category: 'PDFGate',
+    color: '#86B2F4',
+    defaults: {
+      name: { value: '' },
+      account: { value: '', type: 'pdfgate-config', required: true },
+      mode: { value: 'html' },
+      source: { value: 'payload', required: true },
+      sourceType: { value: 'msg' },
+      pageSizeType: { value: 'a4' },
+      orientation: { value: 'portrait' },
+      marginTop: { value: '' },
+      marginRight: { value: '' },
+      marginBottom: { value: '' },
+      marginLeft: { value: '' },
+      header: { value: '' },
+      footer: { value: '' },
+      emulateMediaType: { value: '' },
+      printBackground: { value: true },
+      enableFormFields: { value: false },
+      output: { value: 'buffer' },
+      includeLink: { value: false },
+      linkExpiry: {
+        value: 3600,
+        validate: function (v) {
+          return v === '' || (Number(v) >= 60 && Number(v) <= 86400);
+        },
+      },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'pdfgate.svg',
+    paletteLabel: 'generate pdf',
+    label: function () {
+      return this.name || (this.mode === 'url' ? 'URL to PDF' : 'HTML to PDF');
+    },
+    labelStyle: function () {
+      return this.name ? 'node_label_italic' : '';
+    },
+    oneditprepare: function () {
+      $('#node-input-source').typedInput({
+        default: 'msg',
+        typeField: $('#node-input-sourceType'),
+        types: ['msg', 'flow', 'global', 'str', 'env'],
+      });
+
+      function refreshOutput() {
+        var asDocument = $('#node-input-output').val() === 'document';
+        $('.pdfgate-link-row').toggle(asDocument);
+        $('.pdfgate-expiry-row').toggle(asDocument && $('#node-input-includeLink').is(':checked'));
+      }
+      $('#node-input-output').on('change', refreshOutput);
+      $('#node-input-includeLink').on('change', refreshOutput);
+      refreshOutput();
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="pdfgate-generate">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-mode"><i class="fa fa-code"></i> Convert</label>
+    <select id="node-input-mode" style="width:70%">
+      <option value="html">HTML</option>
+      <option value="url">A web page (URL)</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-source"><i class="fa fa-sign-in"></i> Source</label>
+    <input type="text" id="node-input-source" style="width:70%" />
+    <input type="hidden" id="node-input-sourceType" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-pageSizeType"><i class="fa fa-file-o"></i> Page size</label>
+    <select id="node-input-pageSizeType" style="width:70%">
+      <option value="a4">A4</option>
+      <option value="letter">Letter</option>
+      <option value="legal">Legal</option>
+      <option value="a3">A3</option>
+      <option value="a5">A5</option>
+      <option value="a6">A6</option>
+      <option value="a2">A2</option>
+      <option value="a1">A1</option>
+      <option value="a0">A0</option>
+      <option value="tabloid">Tabloid</option>
+      <option value="ledger">Ledger</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-orientation"><i class="fa fa-repeat"></i> Orientation</label>
+    <select id="node-input-orientation" style="width:70%">
+      <option value="portrait">Portrait</option>
+      <option value="landscape">Landscape</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-arrows"></i> Margins</label>
+    <input type="text" id="node-input-marginTop" placeholder="top" style="width:16%" />
+    <input type="text" id="node-input-marginRight" placeholder="right" style="width:16%" />
+    <input type="text" id="node-input-marginBottom" placeholder="bottom" style="width:16%" />
+    <input type="text" id="node-input-marginLeft" placeholder="left" style="width:16%" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-header"><i class="fa fa-arrow-up"></i> Header</label>
+    <input type="text" id="node-input-header" placeholder="HTML shown at the top of each page" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-footer"><i class="fa fa-arrow-down"></i> Footer</label>
+    <input type="text" id="node-input-footer" placeholder="HTML shown at the bottom of each page" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-emulateMediaType"><i class="fa fa-desktop"></i> CSS media</label>
+    <select id="node-input-emulateMediaType" style="width:70%">
+      <option value="">Default</option>
+      <option value="print">Print</option>
+      <option value="screen">Screen</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-printBackground" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-printBackground" style="width:70%">Print background colours and images</label>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-enableFormFields" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-enableFormFields" style="width:70%">Turn HTML form inputs into fillable PDF fields</label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-output"><i class="fa fa-sign-out"></i> Output</label>
+    <select id="node-input-output" style="width:70%">
+      <option value="buffer">The PDF file (Buffer)</option>
+      <option value="document">Document details (JSON)</option>
+    </select>
+  </div>
+  <div class="form-row pdfgate-link-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-includeLink" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-includeLink" style="width:70%">Include a temporary download link</label>
+  </div>
+  <div class="form-row pdfgate-expiry-row">
+    <label for="node-input-linkExpiry"><i class="fa fa-clock-o"></i> Link lasts</label>
+    <input type="number" id="node-input-linkExpiry" min="60" max="86400" style="width:120px" /> seconds
+  </div>
+</script>
+
+<script type="text/html" data-help-name="pdfgate-generate">
+  <p>Converts HTML or a web page to a PDF with the PDFGate API.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">string | buffer</span></dt>
+    <dd>
+      The HTML to convert, or the URL of a public web page. The property is set in
+      <b>Source</b> and can also be a flow or global value or a fixed string.
+    </dd>
+    <dt class="optional">pdfOptions <span class="property-type">object</span></dt>
+    <dd>
+      API options for this message only. They are merged over the node settings, for example
+      <code>{ "orientation": "landscape", "waitForSelector": "#chart" }</code>.
+    </dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer</span></dt>
+    <dd>The PDF file, when <b>Output</b> is "The PDF file".</dd>
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      The document record (<code>id</code>, <code>status</code>, <code>size</code>,
+      <code>createdAt</code>, <code>expiresAt</code> and <code>fileUrl</code> when a link is
+      requested), when <b>Output</b> is "Document details".
+    </dd>
+  </dl>
+
+  <h3>Details</h3>
+  <p>
+    A common flow is <i>Template → generate pdf → Write file</i>. The Template node fills
+    Mustache HTML from the message, and this node turns the result into a PDF.
+  </p>
+  <p>
+    <b>Margins</b> take CSS lengths such as <code>20mm</code>, <code>1in</code> or
+    <code>40px</code>. <b>Header</b> and <b>Footer</b> take HTML. Empty settings use the API
+    default.
+  </p>
+  <p>
+    <b>Turn HTML form inputs into fillable PDF fields</b> keeps <code>&lt;input&gt;</code>,
+    <code>&lt;select&gt;</code> and <code>&lt;textarea&gt;</code> elements editable in the PDF.
+  </p>
+  <p>
+    <b>Document details</b> and the download link need file storage, which is switched on in the
+    PDFGate dashboard under Settings, Storage. The PDF file output works without it.
+  </p>
+  <p>
+    Any other option of the generate endpoint can be sent in <code>msg.pdfOptions</code>:
+    <code>css</code>, <code>javascript</code>, <code>waitForSelector</code>,
+    <code>waitForNetworkIdle</code>, <code>delay</code>, <code>scale</code>,
+    <code>pageRanges</code>, <code>width</code>, <code>height</code>, <code>viewport</code>,
+    <code>httpHeaders</code>, <code>authentication</code>, <code>userAgent</code>,
+    <code>timeout</code> and <code>metadata</code>.
+  </p>
+  <p>A failed request raises an error that a Catch node can handle.</p>
+</script>

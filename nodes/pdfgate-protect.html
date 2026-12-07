@@ -1,0 +1,169 @@
+<script type="text/javascript">
+  RED.nodes.registerType('pdfgate-protect', {
+    category: 'PDFGate',
+    color: '#86B2F4',
+    defaults: {
+      name: { value: '' },
+      account: { value: '', type: 'pdfgate-config', required: true },
+      input: { value: 'payload', required: true },
+      inputType: { value: 'msg' },
+      algorithm: { value: 'AES256' },
+      disablePrint: { value: false },
+      disableCopy: { value: false },
+      disableEditing: { value: false },
+      encryptMetadata: { value: false },
+      output: { value: 'buffer' },
+      includeLink: { value: false },
+      linkExpiry: {
+        value: 3600,
+        validate: function (v) {
+          return v === '' || (Number(v) >= 60 && Number(v) <= 86400);
+        },
+      },
+    },
+    credentials: {
+      userPassword: { type: 'password' },
+      ownerPassword: { type: 'password' },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'pdfgate.svg',
+    paletteLabel: 'protect pdf',
+    label: function () {
+      return this.name || 'protect PDF';
+    },
+    labelStyle: function () {
+      return this.name ? 'node_label_italic' : '';
+    },
+    oneditprepare: function () {
+      $('#node-input-input').typedInput({
+        default: 'msg',
+        typeField: $('#node-input-inputType'),
+        types: ['msg', 'flow', 'global'],
+      });
+
+      function refreshOutput() {
+        var asDocument = $('#node-input-output').val() === 'document';
+        $('.pdfgate-link-row').toggle(asDocument);
+        $('.pdfgate-expiry-row').toggle(asDocument && $('#node-input-includeLink').is(':checked'));
+      }
+      $('#node-input-output').on('change', refreshOutput);
+      $('#node-input-includeLink').on('change', refreshOutput);
+      refreshOutput();
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="pdfgate-protect">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-input"><i class="fa fa-sign-in"></i> PDF</label>
+    <input type="text" id="node-input-input" style="width:70%" />
+    <input type="hidden" id="node-input-inputType" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-userPassword"><i class="fa fa-lock"></i> Open password</label>
+    <input type="password" id="node-input-userPassword" placeholder="Asked when the PDF is opened" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-ownerPassword"><i class="fa fa-unlock-alt"></i> Owner password</label>
+    <input type="password" id="node-input-ownerPassword" placeholder="Removes the restrictions" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-algorithm"><i class="fa fa-shield"></i> Encryption</label>
+    <select id="node-input-algorithm" style="width:70%">
+      <option value="AES256">AES 256 bit</option>
+      <option value="AES128">AES 128 bit</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-disablePrint" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-disablePrint" style="width:70%">Do not allow printing</label>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-disableCopy" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-disableCopy" style="width:70%">Do not allow copying text and images</label>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-disableEditing" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-disableEditing" style="width:70%">Do not allow editing</label>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-encryptMetadata" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-encryptMetadata" style="width:70%">Encrypt the document metadata too</label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-output"><i class="fa fa-sign-out"></i> Output</label>
+    <select id="node-input-output" style="width:70%">
+      <option value="buffer">The PDF file (Buffer)</option>
+      <option value="document">Document details (JSON)</option>
+    </select>
+  </div>
+  <div class="form-row pdfgate-link-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-includeLink" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-includeLink" style="width:70%">Include a temporary download link</label>
+  </div>
+  <div class="form-row pdfgate-expiry-row">
+    <label for="node-input-linkExpiry"><i class="fa fa-clock-o"></i> Link lasts</label>
+    <input type="number" id="node-input-linkExpiry" min="60" max="86400" style="width:120px" /> seconds
+  </div>
+</script>
+
+<script type="text/html" data-help-name="pdfgate-protect">
+  <p>Encrypts a PDF with a password and restricts printing, copying and editing with the PDFGate API.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer | string | object</span></dt>
+    <dd>
+      The PDF to work on: a PDF file as a Buffer, a PDFGate document id, or the document details
+      that another PDFGate node returned. The property is set in <b>PDF</b>.
+    </dd>
+    <dt class="optional">pdfOptions <span class="property-type">object</span></dt>
+    <dd>API options for this message only. They are merged over the node settings, for example <code>{ "userPassword": "per-customer-secret" }</code>.</dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer</span></dt>
+    <dd>The protected PDF file, when <b>Output</b> is "The PDF file".</dd>
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      The document record of the protected PDF (<code>id</code>, <code>status</code>,
+      <code>size</code>, <code>derivedFrom</code> and <code>fileUrl</code> when a link is
+      requested), when <b>Output</b> is "Document details".
+    </dd>
+  </dl>
+
+  <h3>Details</h3>
+  <p>
+    The <b>open password</b> is asked each time the PDF is opened. The <b>owner password</b>
+    unlocks the restrictions. With AES 256 an open password needs an owner password as well.
+  </p>
+  <p>
+    Both passwords are stored with the Node-RED credentials and are not exported with a flow. To
+    use a different password per message, send it in <code>msg.pdfOptions</code>.
+  </p>
+  <p>
+    Set at least one password or one restriction. Protect a PDF as the last step of a flow: the
+    other PDFGate nodes cannot change a file that needs a password to open.
+  </p>
+  <p>
+    A document id as input, <b>Document details</b> as output and the download link all need file
+    storage, which is switched on in the PDFGate dashboard under Settings, Storage. A Buffer in
+    and the PDF file out work without it.
+  </p>
+  <p>A failed request raises an error that a Catch node can handle.</p>
+</script>

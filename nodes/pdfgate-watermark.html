@@ -1,0 +1,224 @@
+<script type="text/javascript">
+  RED.nodes.registerType('pdfgate-watermark', {
+    category: 'PDFGate',
+    color: '#86B2F4',
+    defaults: {
+      name: { value: '' },
+      account: { value: '', type: 'pdfgate-config', required: true },
+      input: { value: 'payload', required: true },
+      inputType: { value: 'msg' },
+      watermarkType: { value: 'text' },
+      text: { value: 'DRAFT' },
+      textType: { value: 'str' },
+      font: { value: '' },
+      fontSize: { value: '' },
+      fontColor: { value: '' },
+      image: { value: 'watermark' },
+      imageType: { value: 'msg' },
+      imageWidth: { value: '' },
+      imageHeight: { value: '' },
+      opacity: { value: '0.3' },
+      rotate: { value: '' },
+      xPosition: { value: '' },
+      yPosition: { value: '' },
+      output: { value: 'buffer' },
+      includeLink: { value: false },
+      linkExpiry: {
+        value: 3600,
+        validate: function (v) {
+          return v === '' || (Number(v) >= 60 && Number(v) <= 86400);
+        },
+      },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'pdfgate.svg',
+    paletteLabel: 'watermark pdf',
+    label: function () {
+      return this.name || 'watermark PDF';
+    },
+    labelStyle: function () {
+      return this.name ? 'node_label_italic' : '';
+    },
+    oneditprepare: function () {
+      $('#node-input-input').typedInput({
+        default: 'msg',
+        typeField: $('#node-input-inputType'),
+        types: ['msg', 'flow', 'global'],
+      });
+      $('#node-input-text').typedInput({
+        default: 'str',
+        typeField: $('#node-input-textType'),
+        types: ['str', 'msg', 'flow', 'global', 'env'],
+      });
+      $('#node-input-image').typedInput({
+        default: 'msg',
+        typeField: $('#node-input-imageType'),
+        types: ['msg', 'flow', 'global'],
+      });
+
+      function refreshType() {
+        var isImage = $('#node-input-watermarkType').val() === 'image';
+        $('.pdfgate-text-row').toggle(!isImage);
+        $('.pdfgate-image-row').toggle(isImage);
+      }
+      $('#node-input-watermarkType').on('change', refreshType);
+      refreshType();
+
+      function refreshOutput() {
+        var asDocument = $('#node-input-output').val() === 'document';
+        $('.pdfgate-link-row').toggle(asDocument);
+        $('.pdfgate-expiry-row').toggle(asDocument && $('#node-input-includeLink').is(':checked'));
+      }
+      $('#node-input-output').on('change', refreshOutput);
+      $('#node-input-includeLink').on('change', refreshOutput);
+      refreshOutput();
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="pdfgate-watermark">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-input"><i class="fa fa-sign-in"></i> PDF</label>
+    <input type="text" id="node-input-input" style="width:70%" />
+    <input type="hidden" id="node-input-inputType" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-watermarkType"><i class="fa fa-tint"></i> Watermark</label>
+    <select id="node-input-watermarkType" style="width:70%">
+      <option value="text">Text</option>
+      <option value="image">Image</option>
+    </select>
+  </div>
+  <div class="form-row pdfgate-text-row">
+    <label for="node-input-text"><i class="fa fa-font"></i> Text</label>
+    <input type="text" id="node-input-text" style="width:70%" />
+    <input type="hidden" id="node-input-textType" />
+  </div>
+  <div class="form-row pdfgate-text-row">
+    <label for="node-input-font"><i class="fa fa-text-height"></i> Font</label>
+    <select id="node-input-font" style="width:70%">
+      <option value="">Default</option>
+      <option value="helvetica">Helvetica</option>
+      <option value="helvetica-bold">Helvetica Bold</option>
+      <option value="helvetica-oblique">Helvetica Oblique</option>
+      <option value="helvetica-boldoblique">Helvetica Bold Oblique</option>
+      <option value="times-roman">Times Roman</option>
+      <option value="times-bold">Times Bold</option>
+      <option value="times-italic">Times Italic</option>
+      <option value="times-bolditalic">Times Bold Italic</option>
+      <option value="courier">Courier</option>
+      <option value="courier-bold">Courier Bold</option>
+      <option value="courier-oblique">Courier Oblique</option>
+      <option value="courier-boldoblique">Courier Bold Oblique</option>
+    </select>
+  </div>
+  <div class="form-row pdfgate-text-row">
+    <label for="node-input-fontSize"><i class="fa fa-text-width"></i> Font size</label>
+    <input type="number" id="node-input-fontSize" placeholder="30" style="width:120px" />
+  </div>
+  <div class="form-row pdfgate-text-row">
+    <label for="node-input-fontColor"><i class="fa fa-paint-brush"></i> Colour</label>
+    <input type="text" id="node-input-fontColor" placeholder="#000000 or rgb(0, 0, 0)" />
+  </div>
+  <div class="form-row pdfgate-image-row">
+    <label for="node-input-image"><i class="fa fa-picture-o"></i> Image</label>
+    <input type="text" id="node-input-image" style="width:70%" />
+    <input type="hidden" id="node-input-imageType" />
+  </div>
+  <div class="form-row pdfgate-image-row">
+    <label><i class="fa fa-arrows-alt"></i> Image size</label>
+    <input type="number" id="node-input-imageWidth" placeholder="width" style="width:120px" />
+    <input type="number" id="node-input-imageHeight" placeholder="height" style="width:120px" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-opacity"><i class="fa fa-adjust"></i> Opacity</label>
+    <input type="number" id="node-input-opacity" min="0" max="1" step="0.05" placeholder="1" style="width:120px" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-rotate"><i class="fa fa-rotate-right"></i> Rotate</label>
+    <input type="number" id="node-input-rotate" min="0" max="360" placeholder="0" style="width:120px" /> degrees
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-crosshairs"></i> Position</label>
+    <input type="number" id="node-input-xPosition" min="0" placeholder="x" style="width:120px" />
+    <input type="number" id="node-input-yPosition" min="0" placeholder="y" style="width:120px" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-output"><i class="fa fa-sign-out"></i> Output</label>
+    <select id="node-input-output" style="width:70%">
+      <option value="buffer">The PDF file (Buffer)</option>
+      <option value="document">Document details (JSON)</option>
+    </select>
+  </div>
+  <div class="form-row pdfgate-link-row">
+    <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-includeLink" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-includeLink" style="width:70%">Include a temporary download link</label>
+  </div>
+  <div class="form-row pdfgate-expiry-row">
+    <label for="node-input-linkExpiry"><i class="fa fa-clock-o"></i> Link lasts</label>
+    <input type="number" id="node-input-linkExpiry" min="60" max="86400" style="width:120px" /> seconds
+  </div>
+</script>
+
+<script type="text/html" data-help-name="pdfgate-watermark">
+  <p>Stamps a text or an image on every page of a PDF with the PDFGate API.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer | string | object</span></dt>
+    <dd>
+      The PDF to work on: a PDF file as a Buffer, a PDFGate document id, or the document details
+      that another PDFGate node returned. The property is set in <b>PDF</b>.
+    </dd>
+    <dt class="optional">watermark <span class="property-type">buffer</span></dt>
+    <dd>
+      The PNG or JPEG image to stamp, when <b>Watermark</b> is "Image". The property is set in
+      <b>Image</b>.
+    </dd>
+    <dt class="optional">pdfOptions <span class="property-type">object</span></dt>
+    <dd>API options for this message only. They are merged over the node settings, for example <code>{ "text": "Copy for ACME Ltd" }</code>.</dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">buffer</span></dt>
+    <dd>The watermarked PDF file, when <b>Output</b> is "The PDF file".</dd>
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      The document record of the watermarked PDF (<code>id</code>, <code>status</code>,
+      <code>size</code>, <code>derivedFrom</code> and <code>fileUrl</code> when a link is
+      requested), when <b>Output</b> is "Document details".
+    </dd>
+  </dl>
+
+  <h3>Details</h3>
+  <p>
+    A <b>text</b> watermark takes a fixed text or a value from the message. Without other
+    settings it is black, 30 points, and centred on the page. An opacity of 0.3 and a rotation of
+    45 degrees give the usual diagonal "DRAFT" stamp.
+  </p>
+  <p>
+    An <b>image</b> watermark takes a PNG or JPEG as a Buffer, for example from a Read file node.
+    Without a size the image keeps its own width and height.
+  </p>
+  <p>
+    <b>Position</b> is measured in PDF points from the bottom left corner of the page. Leave it
+    empty to centre the watermark. <b>Opacity</b> runs from 0 (invisible) to 1 (solid).
+  </p>
+  <p>
+    A document id as input, <b>Document details</b> as output and the download link all need file
+    storage, which is switched on in the PDFGate dashboard under Settings, Storage. A Buffer in
+    and the PDF file out work without it.
+  </p>
+  <p>A failed request raises an error that a Catch node can handle.</p>
+</script>

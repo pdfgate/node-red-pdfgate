@@ -1,0 +1,128 @@
+[
+  {
+    "id": "a9cc5d7abd5a70c4",
+    "type": "comment",
+    "z": "",
+    "name": "Fill an HTML invoice template and save it as a PDF",
+    "info": "Open the \"generate pdf\" node, add your PDFGate API key in Account, deploy, then press the Run button.\n\nThe Template node fills the HTML with the data of the message. The PDFGate node converts it to a PDF and the Write file node saves invoice.pdf in the Node-RED working directory.",
+    "x": 260,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "62c0fa61fcd85dd5",
+    "type": "inject",
+    "z": "",
+    "name": "Invoice data",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"number\": \"2026-0142\", \"date\": \"7 December 2026\", \"customer\": {\"name\": \"Northwind Traders\", \"address\": \"12 Harbour Road, Bristol\"}, \"lines\": [{\"description\": \"Sensor gateway\", \"quantity\": 2, \"price\": \"180.00\"}, {\"description\": \"Installation\", \"quantity\": 1, \"price\": \"95.00\"}], \"total\": \"455.00 EUR\"}",
+    "payloadType": "json",
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "20d2b9654b51a45f"
+      ]
+    ]
+  },
+  {
+    "id": "20d2b9654b51a45f",
+    "type": "template",
+    "z": "",
+    "name": "Invoice HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "handlebars",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n  body { font-family: Helvetica, Arial, sans-serif; color: #1f2937; margin: 0; }\n  h1 { font-size: 28px; margin: 0 0 4px; }\n  .muted { color: #6b7280; font-size: 13px; }\n  table { width: 100%; border-collapse: collapse; margin-top: 32px; }\n  th { text-align: left; font-size: 12px; text-transform: uppercase; color: #6b7280; border-bottom: 2px solid #e5e7eb; padding: 8px 0; }\n  td { padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; }\n  .right { text-align: right; }\n  .total td { font-weight: bold; border-bottom: none; font-size: 16px; }\n</style>\n</head>\n<body>\n  <h1>Invoice {{payload.number}}</h1>\n  <div class=\"muted\">{{payload.date}}</div>\n  <p><strong>{{payload.customer.name}}</strong><br>{{payload.customer.address}}</p>\n  <table>\n    <tr><th>Description</th><th class=\"right\">Qty</th><th class=\"right\">Price</th></tr>\n    {{#payload.lines}}\n    <tr><td>{{description}}</td><td class=\"right\">{{quantity}}</td><td class=\"right\">{{price}}</td></tr>\n    {{/payload.lines}}\n    <tr class=\"total\"><td>Total</td><td></td><td class=\"right\">{{payload.total}}</td></tr>\n  </table>\n</body>\n</html>",
+    "output": "str",
+    "x": 330,
+    "y": 140,
+    "wires": [
+      [
+        "e61f3ea2d56e26c4"
+      ]
+    ]
+  },
+  {
+    "id": "e61f3ea2d56e26c4",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "007f864ee5cf57a6",
+    "mode": "html",
+    "source": "payload",
+    "sourceType": "msg",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "20mm",
+    "marginRight": "15mm",
+    "marginBottom": "20mm",
+    "marginLeft": "15mm",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": false,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 520,
+    "y": 140,
+    "wires": [
+      [
+        "c612e1e178d1bf0b"
+      ]
+    ]
+  },
+  {
+    "id": "c612e1e178d1bf0b",
+    "type": "file",
+    "z": "",
+    "name": "Write invoice.pdf",
+    "filename": "invoice.pdf",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": false,
+    "overwriteFile": "true",
+    "encoding": "none",
+    "x": 730,
+    "y": 140,
+    "wires": [
+      [
+        "ae582c7a569b28f3"
+      ]
+    ]
+  },
+  {
+    "id": "ae582c7a569b28f3",
+    "type": "debug",
+    "z": "",
+    "name": "",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "filename",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 920,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "007f864ee5cf57a6",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]

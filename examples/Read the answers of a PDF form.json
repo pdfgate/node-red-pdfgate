@@ -1,0 +1,125 @@
+[
+  {
+    "id": "77332081c96179c7",
+    "type": "comment",
+    "z": "",
+    "name": "Create a fillable PDF form and read its values back as JSON",
+    "info": "Open one PDFGate node, add your PDFGate API key in Account, deploy, then press the Run button.\n\nThe first PDFGate node turns the HTML inputs into fillable PDF fields. The second one reads the field values and returns them as an object, which appears in the Debug sidebar. In a real flow the PDF would come from a Read file or an email node.",
+    "x": 300,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "b5e654959cd44e9a",
+    "type": "inject",
+    "z": "",
+    "name": "Form answers",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"inspector\": \"Maria Petrou\", \"machine\": \"Press 4\", \"notes\": \"Guard replaced. No leaks.\"}",
+    "payloadType": "json",
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "29de318efb305491"
+      ]
+    ]
+  },
+  {
+    "id": "29de318efb305491",
+    "type": "template",
+    "z": "",
+    "name": "Form HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "handlebars",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html>\n<body style=\"font-family: Helvetica, Arial, sans-serif\">\n  <h1>Inspection form</h1>\n  <p>Inspector <input type=\"text\" name=\"inspector\" value=\"{{payload.inspector}}\"></p>\n  <p>Machine <input type=\"text\" name=\"machine\" value=\"{{payload.machine}}\"></p>\n  <p>Notes <textarea name=\"notes\">{{payload.notes}}</textarea></p>\n</body>\n</html>",
+    "output": "str",
+    "x": 320,
+    "y": 140,
+    "wires": [
+      [
+        "d3bdec35ebe69ebe"
+      ]
+    ]
+  },
+  {
+    "id": "d3bdec35ebe69ebe",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "c925a1041e793874",
+    "mode": "html",
+    "source": "payload",
+    "sourceType": "msg",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "",
+    "marginRight": "",
+    "marginBottom": "",
+    "marginLeft": "",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": true,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 500,
+    "y": 140,
+    "wires": [
+      [
+        "112d9685a597216f"
+      ]
+    ]
+  },
+  {
+    "id": "112d9685a597216f",
+    "type": "pdfgate-extract-form-data",
+    "z": "",
+    "name": "",
+    "account": "c925a1041e793874",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 710,
+    "y": 140,
+    "wires": [
+      [
+        "d81d428a5d9e5437"
+      ]
+    ]
+  },
+  {
+    "id": "d81d428a5d9e5437",
+    "type": "debug",
+    "z": "",
+    "name": "",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 910,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "c925a1041e793874",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]
