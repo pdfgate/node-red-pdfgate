@@ -35,15 +35,17 @@ The package needs Node-RED 3.0 or later and Node.js 18 or later. It has no other
 
 Every node has an **Account** field. Add an account there once and paste your API key from the [PDFGate dashboard](https://dashboard.pdfgate.com). The other PDFGate nodes can then reuse it.
 
-A key that starts with `test_` uses the sandbox. Sandbox documents carry a watermark and do not count against a plan, so it is a good place to build a flow. Every node adds that watermark to the file it returns, so a PDF that passes through several nodes gets larger at each step in the sandbox. This does not happen with a production key. A key that starts with `live_` uses production.
+A key that starts with `test_` uses the sandbox. Sandbox documents carry a watermark and do not count against a plan, so it is a good place to build a flow. Every node adds that watermark to the file it returns, so a PDF that passes through several nodes gets larger at each step in the sandbox. This does not happen with a production key. A key that starts with `live_` uses production. To use both in one flow, add one account for each key and pick the account per node.
 
 Node-RED stores the key with its credentials. It is not included when you export a flow.
+
+The nodes only make outgoing HTTPS requests to the PDFGate API. Your Node-RED instance does not need a public address, so they also work on a device behind a router or a firewall.
 
 ## Generate a PDF from HTML or a URL
 
 The **generate pdf** node takes HTML from `msg.payload` by default. Pair it with the core Template node, which fills Mustache placeholders such as `{{payload.customer}}` from the message. The result is ordinary HTML and CSS, so the invoice or report looks the way you designed it in a browser.
 
-To convert a web page, switch **Convert** to "A web page (URL)" and put the address in `msg.payload` or type it into **Source**.
+To convert a web page, switch **Convert** to "A web page (URL)" and put the address in `msg.payload` or type it into **Source**. PDFGate has to reach the page over the internet. For a page on your local network, fetch it with an HTTP request node and send its HTML to the generate pdf node.
 
 ![The settings of the generate pdf node](https://raw.githubusercontent.com/pdfgate/node-red-pdfgate/main/art/generate-pdf-node-settings.png)
 
@@ -73,17 +75,124 @@ return msg;
 
 ## Work with an existing PDF
 
-The other five nodes take a PDF from `msg.payload`. It can be a Buffer from any source, for example a Read file node, an HTTP request node or another PDFGate node.
+The other five nodes take a PDF from `msg.payload` and put their result back in `msg.payload`. The input can be a Buffer from any source, for example a Read file node, an HTTP request node or another PDFGate node.
+
+The examples below read a file from disk with the core Read file node. Set its **Output** to "a single Buffer object", because the default output is text and a PDF is binary.
+
+Like the generate pdf node, the compress, watermark, protect and flatten nodes merge `msg.pdfOptions` over their settings for one message.
+
+### Compress a PDF
 
 **compress pdf** rewrites the internal structure of the file to make it smaller. The pages look the same. Tick **Linearize** if the PDF will be opened from a web server, so the first page appears before the whole file has downloaded.
 
-**watermark pdf** stamps every page with a text such as "DRAFT" or with a PNG or JPEG image. You can set the font, size, colour, opacity, rotation and position. The text can be fixed or come from the message, which is useful for stamping a customer name on each copy.
+This flow shrinks a manual before it is stored.
+
+```text
+Inject → Read file (/data/manual.pdf) → compress pdf → Write file (/data/manual-small.pdf)
+```
+
+Apart from the account, the node needs no settings for this. When it finishes, the status under the node shows the size of the new file and the time the request took, for example `106.2 kB in 0.7s`.
+
+To linearize only some files, leave the box unticked and set the option on the message in a Function node.
+
+```javascript
+msg.pdfOptions = { linearize: true };
+return msg;
+```
+
+### Add a watermark to a PDF
+
+**watermark pdf** stamps every page with a text such as "DRAFT" or with a PNG or JPEG image. You can set the font, size, colour, opacity, rotation and position. Without a position the watermark sits in the centre of the page.
+
+This flow stamps the name of a customer on a copy of a price list. A Function node puts the text on the message, and the **Text** field of the watermark node reads it from there.
+
+```text
+Inject → Function → Read file (/data/price-list.pdf) → watermark pdf → Write file (/data/price-list-acme.pdf)
+```
+
+```javascript
+msg.customer = "Copy for Acme Ltd";
+return msg;
+```
+
+| Setting | Value |
+| --- | --- |
+| Watermark | Text |
+| Text | `msg.customer` |
+| Font | Helvetica Bold |
+| Font size | `48` |
+| Colour | `#cc0000` |
+| Opacity | `0.3` |
+| Rotate | `45` |
+
+To stamp a logo, set **Watermark** to "Image". The node then reads a PNG or JPEG Buffer from `msg.watermark`. Read the logo first and move it there with a Change node, then read the PDF.
+
+```text
+Inject → Read file (/data/logo.png) → Change (move msg.payload to msg.watermark) → Read file (/data/price-list.pdf) → watermark pdf → Write file
+```
+
+### Password protect a PDF
 
 **protect pdf** encrypts the file with AES 256 or AES 128. Set a password that is asked when the PDF is opened, an owner password, or only restrictions on printing, copying and editing. With AES 256 an open password needs an owner password as well. Keep in mind that restrictions without an open password depend on the PDF viewer respecting them. Use an open password when the content must stay private.
 
-**flatten pdf** makes the answers of a filled form permanent. You can flatten the whole form or only the fields you name.
+This flow locks a statement so that it opens only with a password and cannot be printed.
+
+```text
+Inject → Read file (/data/statement.pdf) → protect pdf → Write file (/data/statement-protected.pdf)
+```
+
+| Setting | Value |
+| --- | --- |
+| Open password | The password your reader types to open the file |
+| Owner password | A second password that you keep |
+| Encryption | AES 256 bit |
+| Do not allow printing | Ticked |
+
+Both passwords are stored with the Node-RED credentials, like the API key. To give each file its own open password, leave that field empty and set it on the message in a Function node before the protect node. In this example the password arrives in `msg.accessCode`.
+
+```javascript
+msg.pdfOptions = { userPassword: msg.accessCode };
+return msg;
+```
+
+### Flatten a PDF form
+
+**flatten pdf** makes the answers of a filled form permanent. The values stay visible on the page, but they can no longer be changed in a PDF viewer.
+
+This flow turns a filled inspection form into a final record.
+
+```text
+Inject → Read file (/data/inspection-filled.pdf) → flatten pdf → Write file (/data/inspection-final.pdf)
+```
+
+Leave **Only fields** empty to flatten the whole form. To keep some fields fillable, list the fields to flatten, separated by commas. With `inspector, machine` in that field, those two become fixed text and every other field of the form can still be filled.
+
+The same list can come from the message.
+
+```javascript
+msg.pdfOptions = { fieldNames: ["inspector", "machine"] };
+return msg;
+```
+
+### Extract data from a PDF form
 
 **extract form data** reads the form fields of a PDF and returns one property per field in `msg.payload`. Use it to move the answers of a returned form into a database or a spreadsheet.
+
+This flow reads the same inspection form and shows its values in the debug sidebar.
+
+```text
+Inject → Read file (/data/inspection-filled.pdf) → extract form data → Debug
+```
+
+```json
+{
+  "inspector": "Harry Potter",
+  "machine": "Press 4",
+  "notes": "No leaks."
+}
+```
+
+Each property has the name of its form field, so the next node can use `msg.payload.machine` directly. A PDF without form fields returns an empty object.
 
 ## Chaining nodes
 
@@ -119,24 +228,6 @@ If the page draws charts with JavaScript, wait for them. Send `waitForSelector` 
 When a request fails, the node shows a red status and raises a Node-RED error with the status code and the message of the API. Add a Catch node to handle it, for example to retry later or to send a notification. The original message is passed along, so you still have the data that was being processed.
 
 A render can take up to 15 minutes for very long documents, and the node waits for it. The number of requests you can send in a minute or a second depends on your plan. When the API answers with status 429, the node waits for the time the API asks for and sends the request again, up to three times. The status under the node turns yellow while it waits. If the request is still refused after that, the node raises the error.
-
-## FAQ
-
-**Does my Node-RED instance need a public address?**
-
-No. The nodes only make outgoing HTTPS requests to the PDFGate API. They work on a device behind a router or a firewall.
-
-**Can I convert a page on my local network?**
-
-Not by URL, because PDFGate has to reach the page over the internet. Fetch the page with an HTTP request node and send its HTML to the generate pdf node.
-
-**Does PDFGate keep my files?**
-
-Only if you switch on file storage in the dashboard. Without it the PDF is returned to your flow and not stored.
-
-**Can one flow use the sandbox and production?**
-
-Yes. Create one account for each key and pick the account per node.
 
 ## Need more?
 
