@@ -18,6 +18,7 @@
       footer: { value: '' },
       emulateMediaType: { value: '' },
       printBackground: { value: true },
+      loadImages: { value: false },
       enableFormFields: { value: false },
       output: { value: 'buffer' },
       includeLink: { value: false },
@@ -131,6 +132,11 @@
   </div>
   <div class="form-row">
     <label>&nbsp;</label>
+    <input type="checkbox" id="node-input-loadImages" style="display:inline-block; width:auto; vertical-align:top" />
+    <label for="node-input-loadImages" style="width:70%">Wait for all images to load</label>
+  </div>
+  <div class="form-row">
+    <label>&nbsp;</label>
     <input type="checkbox" id="node-input-enableFormFields" style="display:inline-block; width:auto; vertical-align:top" />
     <label for="node-input-enableFormFields" style="width:70%">Turn HTML form inputs into fillable PDF fields</label>
   </div>
@@ -190,6 +196,11 @@
     <b>Margins</b> take CSS lengths such as <code>20mm</code>, <code>1in</code> or
     <code>40px</code>. <b>Header</b> and <b>Footer</b> take HTML. Empty settings use the API
     default.
+  </p>
+  <p>
+    <b>Wait for all images to load</b> scrolls through the page, so images that load lazily
+    start loading, and waits up to 10 seconds for every image before the PDF is made. Tick it
+    when images are missing from the PDF.
   </p>
   <p>
     <b>Turn HTML form inputs into fillable PDF fields</b> keeps <code>&lt;input&gt;</code>,

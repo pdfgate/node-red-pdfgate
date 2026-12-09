@@ -104,6 +104,12 @@ describe('PDFGate nodes', function () {
       });
     });
 
+    it('asks the API to wait for images only when the box is ticked', async function () {
+      await load(flowOf('pdfgate-generate', { mode: 'html', source: 'payload', sourceType: 'msg', loadImages: true }));
+      await run({ payload: '<img src="https://example.com/a.png">' });
+      assert.equal(api.requests[0].json.loadImages, true);
+    });
+
     it('accepts HTML as a Buffer, as a Read file node produces it', async function () {
       await load(flowOf('pdfgate-generate', { mode: 'html', source: 'payload', sourceType: 'msg' }));
       await run({ payload: Buffer.from('<p>from a file</p>') });

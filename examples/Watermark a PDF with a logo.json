@@ -1,0 +1,193 @@
+[
+  {
+    "id": "6e8f59b82f68f4af",
+    "type": "comment",
+    "z": "",
+    "name": "Stamp a logo image on every page of a PDF",
+    "info": "Open one PDFGate node, add your PDFGate API key in Account, deploy, then press the Run button.\n\nThe watermark node takes the image as a PNG or JPEG Buffer from msg.watermark. This flow downloads a logo with the HTTP request node, which returns it as a binary buffer in msg.payload, and the Change node moves it to msg.watermark. After that the Template and the generate pdf node put the PDF in msg.payload, and the watermark node stamps the logo on it.\n\nTo use a logo from disk, replace the HTTP request node with a Read file node and set its Output to \"a single Buffer object\".",
+    "x": 280,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "99373eba1c14c213",
+    "type": "inject",
+    "z": "",
+    "name": "Run",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "str",
+    "x": 110,
+    "y": 140,
+    "wires": [
+      [
+        "b8bebf518d12cf47"
+      ]
+    ]
+  },
+  {
+    "id": "b8bebf518d12cf47",
+    "type": "http request",
+    "z": "",
+    "name": "Download the logo",
+    "method": "GET",
+    "ret": "bin",
+    "paytoqs": "ignore",
+    "url": "https://pdfgate.com/logo.png",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 290,
+    "y": 140,
+    "wires": [
+      [
+        "d3b43eb1c5adb53e"
+      ]
+    ]
+  },
+  {
+    "id": "d3b43eb1c5adb53e",
+    "type": "change",
+    "z": "",
+    "name": "Move it to msg.watermark",
+    "rules": [
+      {
+        "t": "move",
+        "p": "payload",
+        "pt": "msg",
+        "to": "watermark",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 530,
+    "y": 140,
+    "wires": [
+      [
+        "8bbc40d7e993b151"
+      ]
+    ]
+  },
+  {
+    "id": "8bbc40d7e993b151",
+    "type": "template",
+    "z": "",
+    "name": "Price list HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "handlebars",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html>\n<body style=\"font-family: Helvetica, Arial, sans-serif; color: #1f2937\">\n  <h1>Price list</h1>\n  <p>Valid from 1 January 2027</p>\n  <table style=\"width: 100%; border-collapse: collapse; font-size: 14px\">\n    <tr><th style=\"text-align: left; border-bottom: 2px solid #e5e7eb; padding: 8px 0\">Product</th><th style=\"text-align: right; border-bottom: 2px solid #e5e7eb; padding: 8px 0\">Price</th></tr>\n    <tr><td style=\"padding: 10px 0; border-bottom: 1px solid #e5e7eb\">Sensor gateway</td><td style=\"text-align: right; border-bottom: 1px solid #e5e7eb\">180.00 EUR</td></tr>\n    <tr><td style=\"padding: 10px 0; border-bottom: 1px solid #e5e7eb\">Temperature probe</td><td style=\"text-align: right; border-bottom: 1px solid #e5e7eb\">42.00 EUR</td></tr>\n    <tr><td style=\"padding: 10px 0; border-bottom: 1px solid #e5e7eb\">Installation</td><td style=\"text-align: right; border-bottom: 1px solid #e5e7eb\">95.00 EUR</td></tr>\n  </table>\n</body>\n</html>",
+    "output": "str",
+    "x": 150,
+    "y": 220,
+    "wires": [
+      [
+        "264c772f4d9a2dc7"
+      ]
+    ]
+  },
+  {
+    "id": "264c772f4d9a2dc7",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "a0872761fb4592ca",
+    "mode": "html",
+    "source": "payload",
+    "sourceType": "msg",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "20mm",
+    "marginRight": "15mm",
+    "marginBottom": "20mm",
+    "marginLeft": "15mm",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": false,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 350,
+    "y": 220,
+    "wires": [
+      [
+        "0dc08d8c2ff923cc"
+      ]
+    ]
+  },
+  {
+    "id": "0dc08d8c2ff923cc",
+    "type": "pdfgate-watermark",
+    "z": "",
+    "name": "",
+    "account": "a0872761fb4592ca",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 550,
+    "y": 220,
+    "wires": [
+      [
+        "469045babf61dc1b"
+      ]
+    ],
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "watermarkType": "image",
+    "text": "DRAFT",
+    "textType": "str",
+    "font": "",
+    "fontSize": "",
+    "fontColor": "",
+    "image": "watermark",
+    "imageType": "msg",
+    "imageWidth": "",
+    "imageHeight": "",
+    "opacity": "0.25",
+    "rotate": "",
+    "xPosition": "",
+    "yPosition": ""
+  },
+  {
+    "id": "469045babf61dc1b",
+    "type": "file",
+    "z": "",
+    "name": "Write price-list.pdf",
+    "filename": "price-list.pdf",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": false,
+    "overwriteFile": "true",
+    "encoding": "none",
+    "x": 770,
+    "y": 220,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "a0872761fb4592ca",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]

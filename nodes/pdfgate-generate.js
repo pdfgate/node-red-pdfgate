@@ -20,6 +20,7 @@ module.exports = function (RED) {
         emulateMediaType: config.emulateMediaType,
         // The API prints backgrounds unless told otherwise.
         printBackground: config.printBackground === false ? false : undefined,
+        loadImages: config.loadImages ? true : undefined,
         enableFormFields: config.enableFormFields ? true : undefined,
         ...common.outputFields(config),
       };

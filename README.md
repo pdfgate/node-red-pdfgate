@@ -59,6 +59,7 @@ To convert a web page, switch **Convert** to "A web page (URL)" and put the addr
 | Header, Footer | HTML repeated at the top or bottom of each page |
 | CSS media | Render with the print or the screen stylesheet |
 | Print background | Keep background colours and images |
+| Wait for images | Scroll through the page and wait until every image has loaded, for up to 10 seconds |
 | Fillable fields | Turn HTML inputs, selects and textareas into fillable PDF form fields |
 | Output | The PDF file as a Buffer, or the document details as JSON |
 
@@ -125,11 +126,13 @@ return msg;
 | Opacity | `0.3` |
 | Rotate | `45` |
 
-To stamp a logo, set **Watermark** to "Image". The node then reads a PNG or JPEG Buffer from `msg.watermark`. Read the logo first and move it there with a Change node, then read the PDF.
+To stamp a logo, set **Watermark** to "Image". The node then reads a PNG or JPEG Buffer from `msg.watermark`. Read the logo first and move it there with a Change node, then read the PDF. The Read file node for the logo also needs its **Output** set to "a single Buffer object".
 
 ```text
 Inject → Read file (/data/logo.png) → Change (move msg.payload to msg.watermark) → Read file (/data/price-list.pdf) → watermark pdf → Write file
 ```
+
+The bundled example flow **Watermark a PDF with a logo** has this wiring ready to import. It downloads the logo with an HTTP request node, which works the same way when its **Return** is set to "a binary buffer".
 
 ### Password protect a PDF
 
@@ -202,12 +205,13 @@ For large files you can avoid the repeated upload. Set **Output** to "Document d
 
 ## Example flows
 
-The package includes four flows. Open the Node-RED menu, choose **Import**, then **Examples**, and look under `@pdfgate/node-red-pdfgate`.
+The package includes five flows. Open the Node-RED menu, choose **Import**, then **Examples**, and look under `@pdfgate/node-red-pdfgate`.
 
 1. **HTML template to PDF file** fills an invoice template and writes `invoice.pdf`.
 2. **Web page to PDF over HTTP** serves a web page as a PDF from an HTTP endpoint.
 3. **Watermark compress and protect a report** builds a shift report, stamps it, shrinks it and blocks printing.
-4. **Read the answers of a PDF form** creates a fillable form and reads its values back as JSON.
+4. **Watermark a PDF with a logo** downloads a logo image and stamps it on every page of a price list.
+5. **Read the answers of a PDF form** creates a fillable form and reads its values back as JSON.
 
 ![A flow that generates a report, adds a watermark, compresses it and protects it](https://raw.githubusercontent.com/pdfgate/node-red-pdfgate/main/art/flow-watermark-compress-protect.png)
 

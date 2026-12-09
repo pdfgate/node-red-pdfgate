@@ -134,6 +134,12 @@
     <input type="text" id="node-input-image" style="width:70%" />
     <input type="hidden" id="node-input-imageType" />
   </div>
+  <div class="form-tips pdfgate-image-row">
+    The image is a PNG or JPEG Buffer that an earlier node puts in this property. Load it with a
+    Read file node set to "a single Buffer object" or with an HTTP request node set to "a binary
+    buffer", then move it here with a Change node. The example flow "Watermark a PDF with a logo"
+    shows the wiring.
+  </div>
   <div class="form-row pdfgate-image-row">
     <label><i class="fa fa-arrows-alt"></i> Image size</label>
     <input type="number" id="node-input-imageWidth" placeholder="width" style="width:120px" />
