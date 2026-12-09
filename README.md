@@ -177,6 +177,8 @@ msg.pdfOptions = { fieldNames: ["inspector", "machine"] };
 return msg;
 ```
 
+The bundled example flow **Flatten a filled PDF form** creates such a form, flattens it and reads the result back to show that no fields are left.
+
 ### Extract data from a PDF form
 
 **extract form data** reads the form fields of a PDF and returns one property per field in `msg.payload`. Use it to move the answers of a returned form into a database or a spreadsheet.
@@ -205,13 +207,14 @@ For large files you can avoid the repeated upload. Set **Output** to "Document d
 
 ## Example flows
 
-The package includes five flows. Open the Node-RED menu, choose **Import**, then **Examples**, and look under `@pdfgate/node-red-pdfgate`.
+The package includes six flows. Open the Node-RED menu, choose **Import**, then **Examples**, and look under `@pdfgate/node-red-pdfgate`.
 
 1. **HTML template to PDF file** fills an invoice template and writes `invoice.pdf`.
 2. **Web page to PDF over HTTP** serves a web page as a PDF from an HTTP endpoint.
 3. **Watermark compress and protect a report** builds a shift report, stamps it, shrinks it and blocks printing.
 4. **Watermark a PDF with a logo** downloads a logo image and stamps it on every page of a price list.
 5. **Read the answers of a PDF form** creates a fillable form and reads its values back as JSON.
+6. **Flatten a filled PDF form** creates a form that holds its answers, makes them permanent and writes `inspection-final.pdf`.
 
 ![A flow that generates a report, adds a watermark, compresses it and protects it](https://raw.githubusercontent.com/pdfgate/node-red-pdfgate/main/art/flow-watermark-compress-protect.png)
 
@@ -235,7 +238,7 @@ A render can take up to 15 minutes for very long documents, and the node waits f
 
 ## Need more?
 
-These nodes cover PDF generation and processing. PDFGate also offers electronic signatures and more form features through its API. If you would like them as Node-RED nodes, write to [support@pdfgate.com](mailto:support@pdfgate.com) or open an issue in this repository and we will build them.
+These nodes cover PDF generation and processing. PDFGate also offers electronic signatures and more form features through its API. If you would like them as Node-RED nodes, write to support@pdfgate.com or open an issue in this repository and we will build them.
 
 ## License
 

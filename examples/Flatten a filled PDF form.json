@@ -1,0 +1,163 @@
+[
+  {
+    "id": "6664da64aa73dd09",
+    "type": "comment",
+    "z": "",
+    "name": "Lock the answers of a filled PDF form",
+    "info": "Open one PDFGate node, add your PDFGate API key in Account, deploy, then press the Run button.\n\nThe generate pdf node creates a fillable form that already holds the answers. The flatten pdf node turns the fields into fixed page content, so the answers stay visible and can no longer be edited. The file is saved as inspection-final.pdf.\n\nThe extract form data node reads the flattened file to show the result. It returns an empty object in the Debug sidebar, because no form fields are left. To keep some fields fillable, list the fields to flatten in \"Only fields\" of the flatten pdf node.",
+    "x": 260,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "2ae8246a2938fed9",
+    "type": "inject",
+    "z": "",
+    "name": "Form answers",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"inspector\": \"Maria Petrou\", \"machine\": \"Press 4\", \"notes\": \"Guard replaced. No leaks.\"}",
+    "payloadType": "json",
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "e515fb131ca47cbc"
+      ]
+    ]
+  },
+  {
+    "id": "e515fb131ca47cbc",
+    "type": "template",
+    "z": "",
+    "name": "Form HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "handlebars",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html>\n<body style=\"font-family: Helvetica, Arial, sans-serif\">\n  <h1>Inspection form</h1>\n  <p>Inspector <input type=\"text\" name=\"inspector\" value=\"{{payload.inspector}}\"></p>\n  <p>Machine <input type=\"text\" name=\"machine\" value=\"{{payload.machine}}\"></p>\n  <p>Notes <textarea name=\"notes\">{{payload.notes}}</textarea></p>\n</body>\n</html>",
+    "output": "str",
+    "x": 320,
+    "y": 140,
+    "wires": [
+      [
+        "3495f9a91bc3f278"
+      ]
+    ]
+  },
+  {
+    "id": "3495f9a91bc3f278",
+    "type": "pdfgate-generate",
+    "z": "",
+    "name": "",
+    "account": "93a88bc3e64bf50a",
+    "mode": "html",
+    "source": "payload",
+    "sourceType": "msg",
+    "pageSizeType": "a4",
+    "orientation": "portrait",
+    "marginTop": "",
+    "marginRight": "",
+    "marginBottom": "",
+    "marginLeft": "",
+    "header": "",
+    "footer": "",
+    "emulateMediaType": "",
+    "printBackground": true,
+    "enableFormFields": true,
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "x": 500,
+    "y": 140,
+    "wires": [
+      [
+        "230dc9b810f20ac3"
+      ]
+    ]
+  },
+  {
+    "id": "230dc9b810f20ac3",
+    "type": "pdfgate-flatten",
+    "z": "",
+    "name": "",
+    "account": "93a88bc3e64bf50a",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 710,
+    "y": 140,
+    "wires": [
+      [
+        "e66b2dec61ab8ee0",
+        "0dfac67b97f9ec35"
+      ]
+    ],
+    "output": "buffer",
+    "includeLink": false,
+    "linkExpiry": 3600,
+    "fieldNames": ""
+  },
+  {
+    "id": "e66b2dec61ab8ee0",
+    "type": "file",
+    "z": "",
+    "name": "Write inspection-final.pdf",
+    "filename": "inspection-final.pdf",
+    "filenameType": "str",
+    "appendNewline": false,
+    "createDir": false,
+    "overwriteFile": "true",
+    "encoding": "none",
+    "x": 950,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "0dfac67b97f9ec35",
+    "type": "pdfgate-extract-form-data",
+    "z": "",
+    "name": "",
+    "account": "93a88bc3e64bf50a",
+    "input": "payload",
+    "inputType": "msg",
+    "x": 930,
+    "y": 220,
+    "wires": [
+      [
+        "5e2353fb37469e72"
+      ]
+    ]
+  },
+  {
+    "id": "5e2353fb37469e72",
+    "type": "debug",
+    "z": "",
+    "name": "",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1130,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "93a88bc3e64bf50a",
+    "type": "pdfgate-config",
+    "name": "PDFGate account"
+  }
+]

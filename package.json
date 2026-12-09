@@ -1,6 +1,6 @@
 {
   "name": "@pdfgate/node-red-pdfgate",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Node-RED nodes for PDFGate: convert HTML or a URL to PDF, then compress, watermark, protect, flatten PDFs and extract PDF form data",
   "license": "MIT",
   "homepage": "https://pdfgate.com",
